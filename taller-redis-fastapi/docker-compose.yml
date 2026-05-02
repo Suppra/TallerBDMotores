@@ -1,0 +1,43 @@
+services:
+  redis-master:
+    image: redis:7.2
+    container_name: redis-master
+    restart: always
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_master_data:/data
+    networks:
+      - redis-net
+
+  redis-slave-1:
+    image: redis:7.2
+    container_name: redis-slave-1
+    restart: always
+    command: ["redis-server", "--replicaof", "redis-master", "6379"]
+    ports:
+      - "6380:6379"
+    depends_on:
+      - redis-master
+    networks:
+      - redis-net
+
+  redis-slave-2:
+    image: redis:7.2
+    container_name: redis-slave-2
+    restart: always
+    command: ["redis-server", "--replicaof", "redis-master", "6379"]
+    ports:
+      - "6381:6379"
+    depends_on:
+      - redis-master
+    networks:
+      - redis-net
+
+volumes:
+  redis_master_data:
+
+networks:
+  redis-net:
+    driver: bridge
